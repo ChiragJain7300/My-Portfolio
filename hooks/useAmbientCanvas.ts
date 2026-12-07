@@ -22,8 +22,8 @@ export function useAmbientCanvas() {
     const isLowPower = typeof navigator !== "undefined" && (navigator.hardwareConcurrency || 4) < 2;
 
     if (prefersReducedMotion || isLowPower) {
-      setIsSupported(false);
-      return;
+      const id = requestAnimationFrame(() => setIsSupported(false));
+      return () => cancelAnimationFrame(id);
     }
 
     const canvas = canvasRef.current;
@@ -36,7 +36,7 @@ export function useAmbientCanvas() {
     let height = (canvas.height = canvas.parentElement?.clientHeight || window.innerHeight);
 
     // Mouse coordinates
-    let mouse = { x: -1000, y: -1000, active: false };
+    const mouse = { x: -1000, y: -1000, active: false };
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();

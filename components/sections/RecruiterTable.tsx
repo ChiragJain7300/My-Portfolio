@@ -1,16 +1,28 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { projects, Project, developerProfile } from "@/data";
 import { ArchitectureModal } from "@/components/modals/ArchitectureModal";
-import { Lock, CheckCircle2, ArrowUpRight, Search, FileText, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  FileText,
+  Lock,
+  Search,
+  X,
+} from "lucide-react";
 import { useRecruiterMode } from "@/components/providers/RecruiterModeContext";
 
 export function RecruiterTable() {
+  const reducedMotion = Boolean(useReducedMotion());
   const { toggleRecruiterMode } = useRecruiterMode();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [inspectingProject, setInspectingProject] = useState<Project | null>(null);
+  const [inspectingProject, setInspectingProject] = useState<Project | null>(
+    null
+  );
 
   const categories = [
     { id: "all", label: "ALL SYSTEMS" },
@@ -20,7 +32,8 @@ export function RecruiterTable() {
   ];
 
   const filteredProjects = projects.filter((p) => {
-    const matchesCategory = selectedCategory === "all" || p.category === selectedCategory;
+    const matchesCategory =
+      selectedCategory === "all" || p.category === selectedCategory;
     const matchesQuery =
       searchQuery === "" ||
       p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -33,10 +46,12 @@ export function RecruiterTable() {
     <div className="min-h-screen bg-[#1c2225] text-[#adc9bc] px-4 md:px-8 lg:px-16 pt-28 pb-20">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Recruiter Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 p-6 rounded-2xl bg-[#232a2e] border border-[var(--color-overlay0)]/30">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-6 rounded-2xl bg-[#161a1d] border border-[var(--color-overlay0)]/30">
           <div>
             <div className="flex items-center gap-2 font-mono text-xs text-[var(--color-overlay2)] mb-1">
-              <span className="text-[var(--color-green)] font-bold">RECRUITER &amp; CTO EVALUATION MATRIX</span>
+              <span className="text-[#9ef01a] font-bold">
+                RECRUITER &amp; CTO EVALUATION MATRIX
+              </span>
               <span>·</span>
               <span>DENSE DATA VIEW</span>
             </div>
@@ -44,22 +59,24 @@ export function RecruiterTable() {
               {developerProfile.name} — Technical Competency Ledger
             </h1>
             <p className="text-xs font-mono text-[var(--color-overlay2)] mt-1">
-              {developerProfile.primaryFocus} · {developerProfile.yearsInProd} in production
+              {developerProfile.primaryFocus} · {developerProfile.yearsInProd}{" "}
+              in production
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <a
               href="mailto:chiragjain7300@gmail.com?subject=Direct%20Interview%20Request%20%E2%80%94%20Chirag%20Jain"
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--color-green)] text-[#1c2225] font-mono text-xs font-bold hover:bg-[#d8eed0] transition-all shadow-[0_0_15px_rgba(203,227,179,0.25)]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#9ef01a] hover:bg-[#b5f54c] text-[#141719] font-mono text-xs font-bold transition-colors"
             >
               <FileText className="w-3.5 h-3.5" />
               <span>REQUEST RESUME / INTERVIEW</span>
             </a>
 
             <button
+              type="button"
               onClick={toggleRecruiterMode}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 font-mono text-xs text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--color-surface0)] border border-[var(--color-overlay0)]/40 hover:border-[var(--color-green)]/50 font-mono text-xs text-[var(--color-text)] transition-colors cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               <span>RETURN TO STUDIO</span>
@@ -69,20 +86,37 @@ export function RecruiterTable() {
 
         {/* Filters and Search Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {categories.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => setSelectedCategory(c.id)}
-                className={`px-3 py-1.5 rounded-lg font-mono text-xs transition-colors ${
-                  selectedCategory === c.id
-                    ? "bg-[var(--color-green)] text-[#1c2225] font-semibold"
-                    : "bg-white/5 text-[var(--color-subtext2)] hover:text-white hover:bg-white/10"
-                }`}
-              >
-                {c.label}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#161a1d] border border-[var(--color-overlay0)]/30">
+            {categories.map((c) => {
+              const isSelected = selectedCategory === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(c.id)}
+                  className={`relative px-3 py-1.5 rounded-lg font-mono text-xs transition-colors cursor-pointer ${
+                    isSelected
+                      ? "text-[#141719] font-bold"
+                      : "text-[var(--color-subtext2)] hover:text-white"
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId={
+                        reducedMotion ? undefined : "recruiter-cat-pill"
+                      }
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 z-0 rounded-lg bg-[#9ef01a]"
+                    />
+                  )}
+                  <span className="relative z-10">{c.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="relative w-full sm:w-72">
@@ -92,46 +126,46 @@ export function RecruiterTable() {
               placeholder="Search stack or features..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#232a2e] border border-[var(--color-overlay0)]/40 rounded-lg pl-9 pr-3 py-1.5 text-xs font-mono text-[var(--color-text)] placeholder:text-[var(--color-overlay2)] focus:outline-none focus:border-[var(--color-green)]"
+              className="w-full bg-[#161a1d] border border-[var(--color-overlay0)]/40 rounded-lg pl-9 pr-3 py-2 text-xs font-mono text-[var(--color-text)] placeholder:text-[var(--color-overlay2)] focus:outline-none focus:border-[#9ef01a]"
             />
           </div>
         </div>
 
         {/* Dense Table */}
-        <div className="overflow-x-auto rounded-xl border border-[var(--color-overlay0)]/30 bg-[#232a2e]/90 shadow-xl">
+        <div className="overflow-x-auto rounded-2xl border border-[var(--color-overlay0)]/30 bg-[#161a1d]/90">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[var(--color-overlay0)]/30 bg-[#1c2225]/80 font-mono text-xs text-[var(--color-green)]">
-                <th className="py-3 px-4">SYS_ID</th>
-                <th className="py-3 px-4">SYSTEM / PLATFORM</th>
-                <th className="py-3 px-4">SPECIALIZATION</th>
-                <th className="py-3 px-4">PRIMARY STACK</th>
-                <th className="py-3 px-4">DEPLOYMENT</th>
-                <th className="py-3 px-4 text-right">INSPECT</th>
+              <tr className="border-b border-[var(--color-overlay0)]/30 bg-[var(--color-surface0)]/80 font-mono text-xs text-[var(--color-green)]">
+                <th className="py-3.5 px-4">SYS_ID</th>
+                <th className="py-3.5 px-4">SYSTEM / PLATFORM</th>
+                <th className="py-3.5 px-4">SPECIALIZATION</th>
+                <th className="py-3.5 px-4">PRIMARY STACK</th>
+                <th className="py-3.5 px-4">DEPLOYMENT</th>
+                <th className="py-3.5 px-4 text-right">INSPECT</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/6 font-mono text-xs">
+            <tbody className="divide-y divide-[var(--color-overlay0)]/20 font-mono text-xs">
               {filteredProjects.map((proj) => (
                 <tr
                   key={proj.id}
                   onClick={() => setInspectingProject(proj)}
-                  className="hover:bg-white/[0.03] transition-colors cursor-pointer group"
+                  className="hover:bg-[var(--color-surface0)]/60 transition-colors cursor-pointer group"
                 >
-                  <td className="py-4 px-4 text-[var(--color-green)] font-bold">
+                  <td className="py-4 px-4 text-[#9ef01a] font-bold">
                     PROJ_{String(proj.id).padStart(2, "0")}
                   </td>
 
                   <td className="py-4 px-4">
-                    <div className="font-sans font-semibold text-white group-hover:text-[var(--color-green)] transition-colors text-sm">
+                    <div className="font-sans font-semibold text-[var(--color-text)] group-hover:text-[#9ef01a] transition-colors text-sm">
                       {proj.title}
                     </div>
-                    <div className="font-mono text-zinc-400 text-[11px] line-clamp-1 mt-0.5">
+                    <div className="font-mono text-[var(--color-overlay2)] text-[11px] line-clamp-1 mt-0.5">
                       {proj.highlights[0]}
                     </div>
                   </td>
 
-                  <td className="py-4 px-4 text-zinc-300">
-                    <span className="px-2 py-0.5 rounded bg-white/5 border border-white/6 text-[11px]">
+                  <td className="py-4 px-4 text-[var(--color-subtext2)]">
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface0)] border border-[var(--color-overlay0)]/30 text-[11px]">
                       {proj.categoryLabel}
                     </span>
                   </td>
@@ -141,13 +175,13 @@ export function RecruiterTable() {
                       {proj.tags.slice(0, 3).map((tag, tIdx) => (
                         <span
                           key={tIdx}
-                          className="px-1.5 py-0.5 rounded bg-white/[0.04] text-[10px] text-zinc-300"
+                          className="px-1.5 py-0.5 rounded bg-[var(--color-surface0)] border border-[var(--color-overlay0)]/25 text-[10px] text-[var(--color-subtext2)]"
                         >
                           {tag}
                         </span>
                       ))}
                       {proj.tags.length > 3 && (
-                        <span className="text-[10px] text-zinc-400">
+                        <span className="text-[10px] text-[var(--color-overlay2)]">
                           +{proj.tags.length - 3}
                         </span>
                       )}
@@ -156,11 +190,11 @@ export function RecruiterTable() {
 
                   <td className="py-4 px-4">
                     {proj.isPrivate ? (
-                      <span className="flex items-center gap-1 text-amber-400/80 text-[11px]">
+                      <span className="flex items-center gap-1 text-[var(--color-yellow)] text-[11px]">
                         <Lock className="w-3 h-3" /> CLIENT NDA
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1 text-emerald-400 text-[11px]">
+                      <span className="flex items-center gap-1 text-[#9ef01a] text-[11px]">
                         <CheckCircle2 className="w-3 h-3" /> VERIFIED LIVE
                       </span>
                     )}
@@ -168,12 +202,14 @@ export function RecruiterTable() {
 
                   <td className="py-4 px-4 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      {(proj.liveUrl || (proj.link && proj.link.startsWith("http"))) && (
+                      {(proj.liveUrl ||
+                        (proj.link && proj.link.startsWith("http"))) && (
                         <a
                           href={proj.liveUrl || proj.link}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[var(--color-green)] text-[#16191b] hover:bg-[#d8eed0] font-bold transition-colors text-[11px]"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#9ef01a] text-[#141719] hover:bg-[#b5f54c] font-bold transition-colors text-[11px]"
                           title="Open Hosted Live Site"
                         >
                           <span>LIVE</span>
@@ -181,20 +217,22 @@ export function RecruiterTable() {
                         </a>
                       )}
                       {proj.hasCaseStudy && (
-                        <a
+                        <Link
                           href={`/projects/${proj.slug || "wdm-platform"}`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[var(--color-green)]/10 border border-[var(--color-green)]/30 text-[var(--color-green)] hover:bg-[var(--color-green)]/20 hover:text-white transition-colors text-[11px]"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[var(--color-green)]/12 border border-[var(--color-green)]/35 text-[var(--color-green)] hover:bg-[var(--color-green)] hover:text-[#141719] transition-colors text-[11px]"
                         >
                           <span>CASE STUDY</span>
                           <ArrowUpRight className="w-3 h-3" />
-                        </a>
+                        </Link>
                       )}
                       <button
+                        type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           setInspectingProject(proj);
                         }}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded bg-white/5 border border-white/10 hover:bg-white/10 text-zinc-200 group-hover:text-white transition-colors"
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded bg-[var(--color-surface0)] border border-[var(--color-overlay0)]/35 hover:border-[#9ef01a]/50 text-[var(--color-text)] transition-colors cursor-pointer"
                       >
                         <span>BLUEPRINT</span>
                         <ArrowUpRight className="w-3 h-3" />
@@ -208,7 +246,7 @@ export function RecruiterTable() {
         </div>
 
         {/* Footer Quick Contact Strip */}
-        <div className="p-6 rounded-xl border border-[var(--color-overlay0)]/30 bg-[#232a2e] flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[var(--color-overlay2)]">
+        <div className="p-5 rounded-2xl border border-[var(--color-overlay0)]/30 bg-[#161a1d] flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[var(--color-overlay2)]">
           <div>
             <span>EMAIL: </span>
             <a

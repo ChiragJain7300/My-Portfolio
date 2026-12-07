@@ -7,6 +7,7 @@ import { vectalkAiCaseStudy } from "./vectalk-ai";
 import { verifiedInboxCaseStudy } from "./verified-inbox";
 import { cleancrmCaseStudy } from "./cleancrm";
 import { eventcrmCaseStudy } from "./eventcrm";
+import { seoEngineCaseStudy } from "./seo-engine";
 
 export const caseStudiesRegistry: Record<string, CaseStudy> = {
   "wdm-platform": wdmPlatformCaseStudy,
@@ -17,6 +18,7 @@ export const caseStudiesRegistry: Record<string, CaseStudy> = {
   "verified-inbox": verifiedInboxCaseStudy,
   "cleancrm": cleancrmCaseStudy,
   "eventcrm": eventcrmCaseStudy,
+  "seo-engine": seoEngineCaseStudy,
 };
 
 export function getCaseStudyBySlug(slug: string): CaseStudy | undefined {

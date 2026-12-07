@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import { useLenis } from "@/components/providers/LenisProvider";
 import { useRecruiterMode } from "@/components/providers/RecruiterModeContext";
 import { useMagneticHover } from "@/hooks/useMagneticHover";
@@ -128,7 +127,6 @@ export function NavBar() {
           {/* ATS Resume button */}
           <div
             className="hidden sm:block"
-            ref={resumeMagnetic.ref as React.RefObject<HTMLDivElement>}
             onMouseMove={resumeMagnetic.handleMouseMove}
             onMouseLeave={resumeMagnetic.handleMouseLeave}
             style={resumeMagnetic.style}

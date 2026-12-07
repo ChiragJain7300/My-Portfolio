@@ -32,8 +32,9 @@ export function useTelemetry(): TelemetryData {
       const elapsed = Math.round(performance.now() - startTime);
 
       let memMB: number | null = null;
-      if (typeof window !== "undefined" && (performance as any).memory) {
-        memMB = Math.round((performance as any).memory.usedJSHeapSize / (1024 * 1024));
+      const perf = performance as Performance & { memory?: { usedJSHeapSize: number } };
+      if (typeof window !== "undefined" && perf.memory) {
+        memMB = Math.round(perf.memory.usedJSHeapSize / (1024 * 1024));
       }
 
       setTelemetry((prev) => ({

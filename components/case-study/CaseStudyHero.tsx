@@ -3,16 +3,22 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { CaseStudy } from "@/types/case-study";
-import { Server, Shield, CheckCircle2, ArrowRight } from "lucide-react";
+import { getProjectBySlug } from "@/data";
+import { ArrowLeft, Check, Copy, ExternalLink } from "lucide-react";
 
 interface CaseStudyHeroProps {
   caseStudy: CaseStudy;
 }
 
 export function CaseStudyHero({ caseStudy }: CaseStudyHeroProps) {
+  const reducedMotion = Boolean(useReducedMotion());
   const [copiedLink, setCopiedLink] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  const projectRecord = getProjectBySlug(caseStudy.slug);
+  const previewImg = projectRecord?.img;
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -23,205 +29,169 @@ export function CaseStudyHero({ caseStudy }: CaseStudyHeroProps) {
   };
 
   return (
-    <header className="space-y-6 pb-8 border-b border-[var(--color-overlay0)]/30 relative overflow-hidden">
-      {/* Subtle animated gradient accent line at the top */}
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[var(--color-green)] via-[var(--color-purple)] to-[var(--color-blue)] animate-gradient-x" />
-
+    <header className="space-y-7 pb-10 border-b border-[var(--color-overlay0)]/30">
       {/* Top Breadcrumb & Action Row */}
-      <motion.div
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.05 }}
-        className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono pb-3 border-b border-[var(--color-overlay0)]/30 pt-2"
-      >
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono pb-4 border-b border-[var(--color-overlay0)]/25">
         <Link
           href="/#projects"
-          className="ide-btn text-xs min-h-[36px] sm:min-h-[32px] px-3.5 py-1.5 flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-[var(--color-green)] focus-visible:outline-none group"
-          style={{ "--btn-color": "var(--color-green)" } as React.CSSProperties}
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--color-surface0)] border border-[var(--color-overlay0)]/35 hover:border-[var(--color-green)]/50 text-[var(--color-text)] transition-colors"
           aria-label="Back to projects showcase"
         >
-          <div className="relative w-4 h-4 rounded-xs overflow-hidden shrink-0 border border-[var(--color-green)]/40 group-hover:border-[var(--color-green)] transition-colors">
-            <Image
-              src="/chirag-jain-logo-angular.png"
-              alt="Logo"
-              width={16}
-              height={16}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <span>←</span>
-          <span>back to portfolio / projects</span>
+          <ArrowLeft className="w-3.5 h-3.5 text-[var(--color-green)]" />
+          <span>Back to Projects</span>
         </Link>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {caseStudy.liveUrl && (
             <a
               href={caseStudy.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="ide-btn text-xs font-mono min-h-[36px] sm:min-h-[32px] px-3.5 py-1.5 flex items-center gap-1.5 font-bold shadow-sm"
-              style={{ "--btn-color": "var(--color-green)" } as React.CSSProperties}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#9ef01a] hover:bg-[#b5f54c] text-[#141719] font-bold transition-colors"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-green)] animate-pulse" />
-              <span>Launch Live Site ↗</span>
+              <span>Live Site</span>
+              <ExternalLink className="w-3.5 h-3.5" />
             </a>
           )}
 
           <button
             type="button"
             onClick={handleCopyLink}
-            className="ide-btn text-xs font-mono min-h-[36px] sm:min-h-[32px] px-3 py-1.5 flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-[var(--color-purple)] focus-visible:outline-none cursor-pointer"
-            style={{ "--btn-color": "var(--color-purple)" } as React.CSSProperties}
-            title="Copy URL for your resume or direct recruiter sharing"
-            aria-label={copiedLink ? "Resume Link Copied to clipboard" : "Copy resume link to clipboard"}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--color-surface0)] border border-[var(--color-overlay0)]/35 hover:border-[var(--color-green)]/50 text-[var(--color-subtext2)] hover:text-[var(--color-text)] transition-colors cursor-pointer"
+            title="Copy direct URL"
+            aria-label={
+              copiedLink
+                ? "Direct link copied to clipboard"
+                : "Copy direct link to clipboard"
+            }
           >
-            <span>{copiedLink ? "✓" : "📋"}</span>
-            <span>{copiedLink ? "Resume Link Copied" : "Copy Direct Link"}</span>
+            {copiedLink ? (
+              <Check className="w-3.5 h-3.5 text-[#9ef01a]" />
+            ) : (
+              <Copy className="w-3.5 h-3.5 text-[var(--color-green)]" />
+            )}
+            <span>{copiedLink ? "Copied" : "Copy Link"}</span>
           </button>
 
-          <span className="font-mono text-xs px-2.5 py-1 rounded-xs border border-[var(--color-green)]/40 text-[var(--color-green)] bg-[var(--color-green)]/10 font-semibold">
+          <span className="px-2.5 py-1.5 rounded-lg border border-[var(--color-overlay0)]/30 bg-[#161a1d] text-[var(--color-green)] font-semibold">
             {caseStudy.categoryLabel}
           </span>
         </div>
-      </motion.div>
+      </div>
 
-      {/* Title & Tagline */}
+      {/* Visual Split Hero: Narrative Left + System Visual Snapshot Right */}
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={reducedMotion ? false : { opacity: 0.9, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, delay: 0.1 }}
-        className="space-y-3"
+        transition={{ duration: reducedMotion ? 0 : 0.4, ease: [0.16, 1, 0.3, 1] }}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center"
       >
-        <div className="flex items-center gap-2 font-mono text-xs text-[var(--color-green)]">
-          <span className="w-2 h-2 rounded-full bg-[var(--color-green)] animate-ping" aria-hidden="true" />
-          <span className="tracking-wide">PRODUCTION CASE STUDY · {caseStudy.slug}.md</span>
-        </div>
-
-        <h1 className="font-sans text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[var(--color-text)] leading-[1.12]">
-          {caseStudy.title}
-        </h1>
-
-        <p className="font-sans text-base sm:text-lg text-[var(--color-subtext2)] leading-relaxed font-normal max-w-4xl pt-0.5">
-          {caseStudy.tagline}
-        </p>
-      </motion.div>
-
-      {/* Project Meta Strip + Live Pipeline Heartbeat Preview */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.2 }}
-        className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 bg-[var(--color-surface1)]/25 rounded-xl border border-[var(--color-overlay0)]/30 text-xs font-mono"
-      >
-        <div>
-          <span className="text-[10px] uppercase tracking-wider text-[var(--color-overlay2)] block font-semibold">
-            ENGINEERING ROLE
-          </span>
-          <span className="text-sm font-sans font-semibold text-[var(--color-text)] mt-0.5 block truncate">
-            {caseStudy.role}
-          </span>
-        </div>
-
-        <div>
-          <span className="text-[10px] uppercase tracking-wider text-[var(--color-overlay2)] block font-semibold">
-            PRODUCTION TIMELINE
-          </span>
-          <span className="text-sm font-sans font-semibold text-[var(--color-text)] mt-0.5 block truncate">
-            {caseStudy.timeline}
-          </span>
-        </div>
-
-        <div>
-          <span className="text-[10px] uppercase tracking-wider text-[var(--color-overlay2)] block font-semibold">
-            OWNERSHIP SCOPE
-          </span>
-          <span className="text-sm font-sans font-semibold text-[var(--color-text)] mt-0.5 block truncate">
-            {caseStudy.teamSize || "Backend Architecture Lead"}
-          </span>
-        </div>
-
-        <div>
-          <span className="text-[10px] uppercase tracking-wider text-[var(--color-overlay2)] block font-semibold">
-            DEPLOYMENT
-          </span>
-          <span className="text-sm font-sans font-semibold text-[var(--color-green)] mt-0.5 block truncate flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-green)]" />
-            {caseStudy.status === "PRODUCTION_ACTIVE"
-              ? "Production Live"
-              : caseStudy.status === "PROPRIETARY_NDA"
-              ? "Proprietary / NDA"
-              : "Completed"}
-          </span>
-        </div>
-      </motion.div>
-
-      {/* "What You'll Learn in 60 Seconds" Executive Summary Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.25 }}
-        className="p-5 sm:p-6 bg-gradient-to-br from-[var(--color-surface1)]/30 to-[var(--color-surface0)]/50 border border-[var(--color-green)]/30 rounded-xl shadow-lg relative overflow-hidden"
-      >
-        <div className="flex items-center justify-between pb-3 mb-4 border-b border-[var(--color-overlay0)]/30">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--color-green)]" />
-            <span className="font-mono text-xs uppercase tracking-wider text-[var(--color-green)] font-bold">
-              Executive Briefing: 3 Core Engineering Proofs
+        {/* Left Narrative */}
+        <div className="lg:col-span-7 space-y-5">
+          <div className="flex items-center gap-2.5 font-mono text-xs text-[var(--color-green)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#9ef01a]" aria-hidden="true" />
+            <span className="tracking-wider uppercase">
+              CASE STUDY // {caseStudy.slug}
             </span>
           </div>
-          <span className="font-mono text-[11px] text-[var(--color-overlay2)] hidden sm:inline">
-            // 60-Second Scan
-          </span>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {caseStudy.impactMetrics.slice(0, 3).map((metric, idx) => {
-            const colorClass =
-              idx === 0
-                ? "text-[var(--color-green)]"
-                : idx === 1
-                ? "text-[var(--color-purple)]"
-                : "text-[var(--color-blue)]";
+          <h1 className="font-sans text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[var(--color-text)] leading-[1.08]">
+            {caseStudy.title}
+          </h1>
 
-            return (
-              <div
-                key={idx}
-                className="p-3 rounded-lg bg-[var(--color-surface0)]/80 border border-[var(--color-overlay0)]/20 space-y-1"
+          <p className="font-sans text-sm sm:text-base text-[var(--color-subtext2)] leading-relaxed max-w-[62ch]">
+            {caseStudy.tagline}
+          </p>
+
+          {/* Compact Role / Timeline / Ownership / Status Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[var(--color-overlay0)]/25 font-mono text-xs">
+            <div>
+              <span className="text-[10px] uppercase tracking-wider text-[var(--color-overlay2)] block">
+                ROLE
+              </span>
+              <span className="text-xs sm:text-sm font-sans font-semibold text-[var(--color-text)] mt-0.5 block truncate">
+                {caseStudy.role}
+              </span>
+            </div>
+
+            <div>
+              <span className="text-[10px] uppercase tracking-wider text-[var(--color-overlay2)] block">
+                TIMELINE
+              </span>
+              <span className="text-xs sm:text-sm font-sans font-semibold text-[var(--color-text)] mt-0.5 block truncate">
+                {caseStudy.timeline}
+              </span>
+            </div>
+
+            <div>
+              <span className="text-[10px] uppercase tracking-wider text-[var(--color-overlay2)] block">
+                SCOPE
+              </span>
+              <span className="text-xs sm:text-sm font-sans font-semibold text-[var(--color-text)] mt-0.5 block truncate">
+                {caseStudy.teamSize || "Architecture Lead"}
+              </span>
+            </div>
+
+            <div>
+              <span className="text-[10px] uppercase tracking-wider text-[var(--color-overlay2)] block">
+                STATUS
+              </span>
+              <span className="text-xs sm:text-sm font-sans font-semibold text-[#9ef01a] mt-0.5 block truncate">
+                {caseStudy.status === "PRODUCTION_ACTIVE"
+                  ? "Production Live"
+                  : caseStudy.status === "PROPRIETARY_NDA"
+                  ? "Proprietary / NDA"
+                  : "Completed"}
+              </span>
+            </div>
+          </div>
+
+          {/* Primary Stack */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-1 font-mono text-[11px]">
+            {caseStudy.techStack.map((tech) => (
+              <span
+                key={tech}
+                className="px-2.5 py-1 rounded-md bg-[var(--color-surface0)] border border-[var(--color-overlay0)]/30 text-[var(--color-subtext2)]"
               >
-                <div className={`flex items-center gap-1.5 ${colorClass} font-mono text-xs font-semibold`}>
-                  <span>0{idx + 1} /</span>
-                  <span>{metric.label}</span>
-                </div>
-                <p className="font-sans text-xs sm:text-sm text-[var(--color-subtext2)] leading-relaxed">
-                  <strong className={`${colorClass} font-semibold font-mono mr-1.5`}>
-                    [{metric.value}]
-                  </strong>
-                  {metric.detail}
-                </p>
-              </div>
-            );
-          })}
+                {tech}
+              </span>
+            ))}
+          </div>
         </div>
-      </motion.div>
 
-      {/* Primary Tech Stack Chips */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4, delay: 0.3 }}
-        className="flex flex-wrap items-center gap-2 pt-1 font-mono text-xs"
-      >
-        <span className="text-[var(--color-overlay2)] mr-1">
-          Production Stack:
-        </span>
-        {caseStudy.techStack.map((tech) => (
-          <span
-            key={tech}
-            className="px-2.5 py-1 bg-[var(--color-surface1)]/60 text-[var(--color-subtext2)] border border-[var(--color-overlay0)]/40 rounded-md hover:border-[var(--color-green)]/40 transition-colors"
-          >
-            {tech}
-          </span>
-        ))}
+        {/* Right Visual Preview Frame */}
+        <div className="lg:col-span-5">
+          <div className="rounded-2xl border border-[var(--color-overlay0)]/35 bg-[#161a1d] p-3 space-y-2.5">
+            <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-[#111517] border border-[var(--color-overlay0)]/25">
+              {previewImg && !imgError ? (
+                <Image
+                  src={previewImg}
+                  alt={caseStudy.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 480px"
+                  priority
+                  onError={() => setImgError(true)}
+                  className="object-cover object-top"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                  <span className="font-[family-name:var(--font-bebas)] text-4xl text-[var(--color-text)] tracking-wide">
+                    {caseStudy.title.split(" — ")[0]}
+                  </span>
+                  <span className="font-mono text-[11px] text-[var(--color-green)] mt-1">
+                    {caseStudy.architecture.components.length} Core Subsystems
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between px-1 font-mono text-[10.5px] text-[var(--color-overlay2)]">
+              <span>{caseStudy.architecture.components.length} SUBSYSTEMS</span>
+              <span>{caseStudy.database.tables.length} DATA MODELS</span>
+              <span>{caseStudy.apiArchitecture.endpoints.length} ENDPOINTS</span>
+            </div>
+          </div>
+        </div>
       </motion.div>
     </header>
   );

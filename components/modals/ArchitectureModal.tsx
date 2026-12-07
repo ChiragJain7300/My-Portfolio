@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { Project } from "@/data";
 import { getCaseStudyBySlug } from "@/content/case-studies";
 import { useLenis } from "@/components/providers/LenisProvider";
@@ -9,8 +9,6 @@ import {
   ExternalLink,
   Lock,
   CheckCircle2,
-  Copy,
-  Check,
   FileText,
   ArrowRight,
   Cpu,
@@ -36,8 +34,6 @@ interface ArchitectureModalProps {
 }
 
 export function ArchitectureModal({ project, onClose }: ArchitectureModalProps) {
-  const [activeTab, setActiveTab] = useState<"blueprint" | "json">("blueprint");
-  const [copied, setCopied] = useState(false);
   const { lenis } = useLenis();
 
   // Close on Escape key and rigorously lock Lenis + document scrolling
@@ -77,25 +73,6 @@ export function ArchitectureModal({ project, onClose }: ArchitectureModalProps) 
     project.liveUrl ||
     caseStudy?.liveUrl ||
     (project.link && project.link.startsWith("http") ? project.link : undefined);
-
-  const handleCopyJson = () => {
-    const payload = {
-      ...project,
-      caseStudyMetadata: caseStudy
-        ? {
-            slug: caseStudy.slug,
-            role: caseStudy.role,
-            timeline: caseStudy.timeline,
-            status: caseStudy.status,
-            impactMetrics: caseStudy.impactMetrics,
-            components: caseStudy.architecture.components,
-          }
-        : undefined,
-    };
-    navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   return (
     <div
@@ -164,40 +141,12 @@ export function ArchitectureModal({ project, onClose }: ArchitectureModalProps) 
           </button>
         </div>
 
-        {/* Tab Switcher (fixed height, never shrinks) */}
-        <div className="shrink-0 flex items-center px-6 md:px-8 border-b border-[var(--color-overlay0)]/30 bg-[#232a2e]/50 text-xs font-mono">
-          <button
-            onClick={() => setActiveTab("blueprint")}
-            className={`py-3 px-4 border-b-2 font-medium transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "blueprint"
-                ? "border-[var(--color-green)] text-[var(--color-green)] font-semibold"
-                : "border-transparent text-[var(--color-overlay2)] hover:text-white"
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>SYSTEM BLUEPRINT</span>
-          </button>
-          <button
-            onClick={() => setActiveTab("json")}
-            className={`py-3 px-4 border-b-2 font-medium transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === "json"
-                ? "border-[var(--color-green)] text-[var(--color-green)] font-semibold"
-                : "border-transparent text-[var(--color-overlay2)] hover:text-white"
-            }`}
-          >
-            <Cpu className="w-3.5 h-3.5" />
-            <span>RAW DATA / SCHEMA</span>
-          </button>
-        </div>
-
         {/* Content Body (explicit min-h-0 and overscroll-contain for flawless vertical scrolling) */}
         <div
           data-lenis-prevent
           className="flex-1 min-h-0 overflow-y-auto p-6 md:p-8 space-y-7 overscroll-contain touch-pan-y [scrollbar-gutter:stable]"
         >
-          {activeTab === "blueprint" ? (
-            <>
-              {/* Executive Overview */}
+          {/* Executive Overview */}
               <div>
                 <h3 className="text-xs font-mono uppercase tracking-wider text-[var(--color-overlay2)] mb-2 font-semibold flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-green)]" />
@@ -307,46 +256,6 @@ export function ArchitectureModal({ project, onClose }: ArchitectureModalProps) 
                   ))}
                 </div>
               </div>
-            </>
-          ) : (
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="font-mono text-xs text-[var(--color-overlay2)] font-semibold">
-                  JSON ARCHITECTURAL CONTRACT
-                </span>
-                <button
-                  onClick={handleCopyJson}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--color-surface1)] border border-[var(--color-overlay0)]/40 font-mono text-xs text-[var(--color-subtext2)] hover:text-white hover:border-[var(--color-green)]/40 transition-colors cursor-pointer"
-                >
-                  {copied ? (
-                    <Check className="w-3.5 h-3.5 text-[var(--color-green)]" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                  <span>{copied ? "COPIED" : "COPY SCHEMA"}</span>
-                </button>
-              </div>
-              <pre className="p-4 rounded-xl bg-[#121618] border border-[var(--color-overlay0)]/30 font-mono text-xs text-[var(--color-subtext2)] overflow-x-auto leading-relaxed">
-                {JSON.stringify(
-                  {
-                    ...project,
-                    caseStudyMetadata: caseStudy
-                      ? {
-                          slug: caseStudy.slug,
-                          role: caseStudy.role,
-                          timeline: caseStudy.timeline,
-                          status: caseStudy.status,
-                          impactMetrics: caseStudy.impactMetrics,
-                          components: caseStudy.architecture.components,
-                        }
-                      : undefined,
-                  },
-                  null,
-                  2
-                )}
-              </pre>
-            </div>
-          )}
         </div>
 
         {/* Action Footer (fixed height, never shrinks) */}

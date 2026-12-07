@@ -147,12 +147,15 @@ export function CommandPalette({
   );
 
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-      setSelectedIndex(0);
-    } else {
-      setQuery("");
-    }
+    const id = requestAnimationFrame(() => {
+      if (isOpen) {
+        inputRef.current?.focus();
+        setSelectedIndex(0);
+      } else {
+        setQuery("");
+      }
+    });
+    return () => cancelAnimationFrame(id);
   }, [isOpen]);
 
   useEffect(() => {

@@ -140,7 +140,7 @@ export function WdmIngestionTrace() {
               OPERATIONAL ARTIFACT
             </span>
             <span className="font-mono text-xs text-[var(--color-overlay2)]">
-              // PRODUCTION RUN TRACE
+              {"// PRODUCTION RUN TRACE"}
             </span>
           </div>
           <h3 className="font-sans text-base sm:text-lg font-bold text-[var(--color-text)] mt-1.5">

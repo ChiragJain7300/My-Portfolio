@@ -136,7 +136,7 @@ export function SetDifferenceDiagram() {
         </span>
         <div>
           <strong className="text-[var(--color-text)]">50% Safety Guard Threshold:</strong>{" "}
-          If Bol.com's export returns fewer than 50% of current stored inventory (indicating a truncated CSV download or upstream marketplace glitch), the reconciler automatically aborts deletion and generates an emergency incident alert in CronLog.
+          If Bol.com&apos;s export returns fewer than 50% of current stored inventory (indicating a truncated CSV download or upstream marketplace glitch), the reconciler automatically aborts deletion and generates an emergency incident alert in CronLog.
         </div>
       </div>
     </div>

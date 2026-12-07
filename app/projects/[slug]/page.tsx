@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projects, getProjectBySlug } from "@/data";
 import { getCaseStudyBySlug, getAllCaseStudies } from "@/content/case-studies";
@@ -71,14 +72,14 @@ export default async function ProjectPage({
     <main id="main-content" className="min-h-screen bg-[#1c2225] text-[#adc9bc] px-4 sm:px-8 py-8 sm:py-12 [scrollbar-gutter:stable]">
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex items-center justify-between text-xs text-[var(--color-subtext1)] pb-2 border-b border-[var(--color-overlay0)]/40 font-mono">
-          <a
+          <Link
             href="/#projects"
             className="ide-btn"
             style={{ "--btn-color": "var(--color-green)" } as React.CSSProperties}
           >
             <span>←</span>
             <span>back to portfolio / projects</span>
-          </a>
+          </Link>
           <span className="text-[10px] text-[var(--color-overlay2)]">
             ID: #{project?.id} · {project?.category.toUpperCase()}
           </span>

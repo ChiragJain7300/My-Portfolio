@@ -38,7 +38,9 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       autoResize: true,
     });
 
-    setLenisInstance(lenis);
+    const rafInitId = requestAnimationFrame(() => {
+      setLenisInstance(lenis);
+    });
 
     let animationFrameId: number;
 
@@ -66,6 +68,7 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("resize", handleWindowResize, { passive: true });
 
     return () => {
+      cancelAnimationFrame(rafInitId);
       cancelAnimationFrame(animationFrameId);
       resizeObserver?.disconnect();
       window.removeEventListener("resize", handleWindowResize);
